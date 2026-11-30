@@ -271,6 +271,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Sea quiz and answer cards fit a narrow phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _reduceMotion(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lingoSharkTheme(),
+        home: LearningHome(
+          profile: const LearnerProfile(
+            name: 'Nara',
+            email: 'quiz-small@example.com',
+          ),
+          onSignOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Sapa seseorang');
+    expect(find.text('TANTANGAN LAUT'), findsOneWidget);
+    await _tap(tester, 'Selamat pagi');
+    await _tap(tester, 'Periksa jawaban');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -170));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Lanjut');
+    for (final word in ['How', 'are', 'you']) {
+      await _tap(tester, word);
+    }
+    await _tap(tester, 'Periksa jawaban');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -170));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Lanjut');
+    expect(
+      find.text('Pilih satu kata di kiri, lalu artinya di kanan.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test(
     'Demo account reload preserves setup and rejects invalid credentials',
     () async {
@@ -514,6 +552,22 @@ void main() {
       );
     },
   );
+
+  test('Ship design advances after every Treasure checkpoint', () {
+    expect(shipNames.length, 20);
+    expect(shipNames.toSet().length, 20);
+    for (var level = 1; level <= 100; level++) {
+      if (level % 5 == 0) {
+        expect(isTreasureLevel(level), isTrue);
+      } else {
+        expect(shipTierForLevel(level), (level - 1) ~/ 5);
+      }
+    }
+    expect(shipNameForLevel(1), 'Perahu Kayu Sederhana');
+    expect(shipNameForLevel(6), 'Perahu Kecil Berlayar');
+    expect(shipNameForLevel(11), 'Sloop');
+    expect(shipNameForLevel(99), 'Kapal Raja Laut');
+  });
 
   test('Regular and Treasure rewards are exact and only granted once', () {
     final fifth = lessons[4];
@@ -794,6 +848,73 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Buying a shark skin updates the map and saved balance', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _reduceMotion(tester);
+    await ProgressStore(
+      'buy-skin@example.com',
+    ).save(const LearningProgress(gems: 25));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lingoSharkTheme(),
+        home: LearningHome(
+          profile: const LearnerProfile(
+            name: 'Nara',
+            email: 'buy-skin@example.com',
+          ),
+          onSignOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tabs = find.byType(NavigationBar);
+    await tester.tap(
+      find.descendant(
+        of: tabs,
+        matching: find.byIcon(Icons.storefront_rounded),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Skin hiu'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    await tester.pumpAndSettle();
+    final captain = find.byKey(const ValueKey('skin-0'));
+    await tester.ensureVisible(captain);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 190));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: captain, matching: find.text('25 Gems')),
+      findsOneWidget,
+    );
+    await tester.tap(find.descendant(of: captain, matching: find.text('Beli')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: captain, matching: find.text('Sedang dipakai')),
+      findsOneWidget,
+    );
+    final saved = await ProgressStore('buy-skin@example.com').load();
+    expect(saved.gems, 0);
+    expect(saved.skinId, 0);
+    await tester.tap(
+      find.descendant(of: tabs, matching: find.byIcon(Icons.explore_rounded)),
+    );
+    await tester.pumpAndSettle();
+    final mapMascot = find
+        .descendant(
+          of: find.byType(LearningPath),
+          matching: find.byType(SharkMascot),
+        )
+        .first;
+    expect(SharkSkinScope.of(tester.element(mapMascot)), 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Equipped shark skin appears on the map and in quiz', (
     tester,
   ) async {
@@ -868,6 +989,34 @@ void main() {
     await tester.pump();
     expect(find.text('Pulau harta karun 100'), findsOneWidget);
     expect(find.byType(ListTile).evaluate().length, lessThan(12));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Shark guide rotates study tips every five seconds', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _reduceMotion(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LearningPath(
+            lessons: lessons,
+            completed: const {},
+            animate: false,
+            onOpen: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(sharkStudyTips.length, greaterThanOrEqualTo(15));
+    expect(find.text('Ayo selesaikan level 1!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text(sharkStudyTips.first), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text(sharkStudyTips[1]), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

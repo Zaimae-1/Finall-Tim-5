@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,33 @@ import 'course.dart';
 const _ink = Color(0xFF103552);
 const _deep = Color(0xFF075DAB);
 const _stopExtent = 220.0;
+
+const shipNames = <String>[
+  'Perahu Kayu Sederhana',
+  'Perahu Kecil Berlayar',
+  'Sloop',
+  'Kapal Layar Ringan',
+  'Kapal Dagang',
+  'Kapal Karang',
+  'Kapal Layar Menengah',
+  'Brigantine',
+  'Kapal Penjelajah',
+  'Kapal Perang Kuno',
+  'Galleon',
+  'Kapal Armada',
+  'Kapal Samudra',
+  'Kapal Berlapis Emas',
+  'Kapal Mahkota',
+  'Kapal Emas Agung',
+  'Kapal Bintang Laut',
+  'Kapal Kerajaan',
+  'Kapal Legenda',
+  'Kapal Raja Laut',
+];
+
+int shipTierForLevel(int level) =>
+    ((level - 1) ~/ 5).clamp(0, shipNames.length - 1);
+String shipNameForLevel(int level) => shipNames[shipTierForLevel(level)];
 
 /// A treasure map: the first lesson starts at the bottom and the route rises.
 class LearningPath extends StatefulWidget {
@@ -243,8 +271,9 @@ class _MapStop extends StatelessWidget {
                       Semantics(
                         label: island
                             ? 'Pulau harta karun level $level'
-                            : 'Kapal level $level',
+                            : '${shipNameForLevel(level)} level $level',
                         child: _AnimatedMapIcon(
+                          level: level,
                           island: island,
                           animate: animate,
                           muted: !unlocked,
@@ -340,45 +369,11 @@ class _MapStop extends StatelessWidget {
                 right: level.isOdd ? 8 : null,
                 child: MotionReveal(
                   key: ValueKey('guide-$level'),
-                  child: Column(
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(maxWidth: 120),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x300D5477),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          allDone
-                              ? 'Hebat! Semua level selesai.'
-                              : island
-                              ? 'Buka peti Treasure ini!'
-                              : 'Ayo selesaikan level $level!',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                      SharkMascot(
-                        size: 68,
-                        animate: animate,
-                        mood: allDone ? SharkMood.celebrate : SharkMood.greet,
-                      ),
-                    ],
+                  child: _GuideBubble(
+                    level: level,
+                    island: island,
+                    allDone: allDone,
+                    animate: animate,
                   ),
                 ),
               ),
@@ -389,13 +384,128 @@ class _MapStop extends StatelessWidget {
   }
 }
 
+const sharkStudyTips = <String>[
+  'Satu kata baru, satu langkah maju!',
+  'Ucapkan jawabanmu dengan lantang.',
+  'Belajar sedikit tiap hari itu hebat.',
+  'Baca ulang kata yang masih sulit.',
+  'Dengarkan bunyi kata dalam pikiranmu.',
+  'Salah jawab? Itu bagian dari belajar!',
+  'Coba buat kalimat dari kata baru.',
+  'Latihan singkat bisa jadi kebiasaan.',
+  'Kamu makin dekat ke pulau berikutnya!',
+  'Ingat arti kata, lalu pakai sehari-hari.',
+  'Tarik napas, lalu coba soal berikutnya.',
+  'Setiap level membuatmu lebih percaya diri.',
+  'Ulangi tiga kata sebelum tidur.',
+  'Terus berlayar, kapten bahasa!',
+  'Fokus pada satu soal dalam satu waktu.',
+];
+
+class _GuideBubble extends StatefulWidget {
+  const _GuideBubble({
+    required this.level,
+    required this.island,
+    required this.allDone,
+    required this.animate,
+  });
+  final int level;
+  final bool island;
+  final bool allDone;
+  final bool animate;
+
+  @override
+  State<_GuideBubble> createState() => _GuideBubbleState();
+}
+
+class _GuideBubbleState extends State<_GuideBubble> {
+  Timer? _timer;
+  int _messageIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted && !widget.allDone) setState(() => _messageIndex++);
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _GuideBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.level != widget.level) _messageIndex = 0;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final message = widget.allDone
+        ? 'Hebat! Semua level selesai.'
+        : _messageIndex == 0
+        ? widget.island
+              ? 'Buka peti Treasure ini!'
+              : 'Ayo selesaikan level ${widget.level}!'
+        : sharkStudyTips[(_messageIndex - 1) % sharkStudyTips.length];
+    return Column(
+      children: [
+        Container(
+          width: 126,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(13),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x300D5477),
+                blurRadius: 8,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Center(
+            child: AnimatedSwitcher(
+              duration:
+                  MediaQuery.disableAnimationsOf(context) || !widget.animate
+                  ? Duration.zero
+                  : const Duration(milliseconds: 300),
+              child: Text(
+                message,
+                key: ValueKey(message),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: _ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ),
+        ),
+        SharkMascot(
+          size: 68,
+          animate: widget.animate,
+          mood: widget.allDone ? SharkMood.celebrate : SharkMood.greet,
+        ),
+      ],
+    );
+  }
+}
+
 class _AnimatedMapIcon extends StatefulWidget {
   const _AnimatedMapIcon({
+    required this.level,
     required this.island,
     required this.animate,
     required this.muted,
     required this.opened,
   });
+  final int level;
   final bool island;
   final bool animate;
   final bool muted;
@@ -473,9 +583,9 @@ class _AnimatedMapIconState extends State<_AnimatedMapIcon>
                   offset: Offset(0, phase * 3),
                   child: Transform.rotate(
                     angle: phase * .045,
-                    child: const CustomPaint(
-                      size: Size(94, 85),
-                      painter: _BoatPainter(),
+                    child: CustomPaint(
+                      size: const Size(94, 85),
+                      painter: _BoatPainter(shipTierForLevel(widget.level)),
                     ),
                   ),
                 ),
@@ -486,65 +596,172 @@ class _AnimatedMapIconState extends State<_AnimatedMapIcon>
 }
 
 class _BoatPainter extends CustomPainter {
-  const _BoatPainter();
+  const _BoatPainter(this.tier);
+  final int tier;
+
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 85);
     final p = Paint()..isAntiAlias = true;
-    p.color = const Color(0xBFFFFFFF);
-    canvas.drawArc(const Rect.fromLTWH(5, 65, 84, 14), 0, math.pi, false, p);
-    p.color = const Color(0xFF133D5E);
+    final span = 47.0 + tier * 2.25;
+    final left = (100 - span) / 2;
+    final right = 100 - left;
+    final deck = tier < 3
+        ? 58.0
+        : tier < 10
+        ? 55.0
+        : 52.0;
+    final hull = tier < 3
+        ? const Color(0xFF795038)
+        : tier < 9
+        ? const Color(0xFF154C68)
+        : tier < 13
+        ? const Color(0xFF283B52)
+        : const Color(0xFF173A65);
+
+    p.color = const Color(0xB9E9FAFF);
+    canvas.drawOval(Rect.fromLTWH(left - 8, 70, span + 16, 10), p);
+    p.shader = LinearGradient(
+      colors: [hull, Color.lerp(hull, const Color(0xFF1C9CC6), .38)!],
+    ).createShader(Rect.fromLTWH(left, deck, span, 20));
     canvas.drawPath(
       Path()
-        ..moveTo(12, 52)
-        ..lineTo(84, 52)
-        ..lineTo(73, 68)
-        ..quadraticBezierTo(48, 77, 22, 68)
+        ..moveTo(left, deck)
+        ..lineTo(right, deck)
+        ..lineTo(right - 9, 70)
+        ..quadraticBezierTo(50, 78, left + 9, 70)
         ..close(),
       p,
     );
-    p.color = const Color(0xFF0E76AE);
-    canvas.drawPath(
-      Path()
-        ..moveTo(18, 52)
-        ..lineTo(78, 52)
-        ..lineTo(72, 59)
-        ..lineTo(22, 59)
-        ..close(),
-      p,
-    );
-    p.color = const Color(0xFF654C36);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(45, 8, 3, 46),
-        const Radius.circular(2),
-      ),
-      p,
-    );
-    p.color = Colors.white;
-    canvas.drawPath(
-      Path()
-        ..moveTo(43, 12)
-        ..lineTo(14, 45)
-        ..lineTo(43, 45)
-        ..close(),
-      p,
-    );
-    p.color = const Color(0xFFFFD36A);
-    canvas.drawPath(
-      Path()
-        ..moveTo(50, 11)
-        ..lineTo(74, 45)
-        ..lineTo(50, 45)
-        ..close(),
-      p,
-    );
+    p.shader = null;
+    p.color = tier >= 13 ? const Color(0xFFFFD56E) : const Color(0xFFB68D61);
+    p.style = PaintingStyle.stroke;
+    p.strokeWidth = tier >= 13 ? 3 : 1.7;
+    canvas.drawLine(Offset(left + 5, deck + 3), Offset(right - 5, deck + 3), p);
+    p.style = PaintingStyle.fill;
+
+    if (tier == 0) {
+      p.color = const Color(0xFFB78B5A);
+      canvas.drawLine(Offset(32, 56), const Offset(19, 72), p..strokeWidth = 3);
+      canvas.drawLine(Offset(68, 56), const Offset(81, 72), p);
+    } else {
+      final masts = tier >= 14
+          ? 3
+          : tier >= 6
+          ? 2
+          : 1;
+      for (var i = 0; i < masts; i++) {
+        final x = masts == 1
+            ? 49.0
+            : masts == 2
+            ? 37.0 + i * 26
+            : 27.0 + i * 23;
+        final top =
+            18.0 - math.min(tier, 12) * .75 + (masts == 3 && i == 1 ? -5 : 0);
+        p.color = tier >= 13
+            ? const Color(0xFFFFD26E)
+            : const Color(0xFF76513A);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, top, 3, deck - top + 1),
+            const Radius.circular(2),
+          ),
+          p,
+        );
+        final sailWidth = masts == 1
+            ? 24.0 + math.min(tier, 6) * 1.4
+            : masts == 2
+            ? 18.0
+            : 15.0;
+        p.color = tier >= 18
+            ? const Color(0xFFFFE7A0)
+            : tier >= 13
+            ? const Color(0xFFFFF1CA)
+            : tier >= 9
+            ? const Color(0xFFBDDDE7)
+            : Colors.white;
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - 2, top + 5)
+            ..quadraticBezierTo(
+              x - sailWidth * .65,
+              top + 19,
+              x - sailWidth,
+              deck - 8,
+            )
+            ..lineTo(x - 2, deck - 8)
+            ..close(),
+          p,
+        );
+        if (tier >= 3) {
+          p.color = tier >= 13
+              ? const Color(0xFFFFC85F)
+              : const Color(0xFF9DE7F3);
+          canvas.drawPath(
+            Path()
+              ..moveTo(x + 5, top + 8)
+              ..lineTo(x + sailWidth * .65, deck - 9)
+              ..lineTo(x + 5, deck - 9)
+              ..close(),
+            p,
+          );
+        }
+      }
+      if (tier >= 2) {
+        p.color = tier >= 13
+            ? const Color(0xFFFFD56E)
+            : const Color(0xFF0B83B4);
+        canvas.drawPath(
+          Path()
+            ..moveTo(51, 10)
+            ..lineTo(61 + tier * .25, 14)
+            ..lineTo(51, 18)
+            ..close(),
+          p,
+        );
+      }
+    }
+
+    if (tier >= 6) {
+      p.color = tier >= 13 ? const Color(0xFFFFE4A4) : const Color(0xFF9BDDE8);
+      for (var i = 0; i < 2 + tier ~/ 5; i++) {
+        canvas.drawCircle(
+          Offset(left + 17 + i * 11, deck + 12),
+          tier >= 13 ? 2.3 : 1.9,
+          p,
+        );
+      }
+    }
+    if (tier >= 9) {
+      p.color = const Color(0xFF143246);
+      canvas.drawCircle(Offset(left + 11, deck + 9), 2.4, p);
+      canvas.drawCircle(Offset(right - 11, deck + 9), 2.4, p);
+    }
+    if (tier >= 18) {
+      p.color = const Color(0xFFFFDF83);
+      canvas.drawPath(
+        Path()
+          ..moveTo(45, deck - 2)
+          ..lineTo(43, deck - 9)
+          ..lineTo(48, deck - 6)
+          ..lineTo(51, deck - 12)
+          ..lineTo(54, deck - 6)
+          ..lineTo(59, deck - 9)
+          ..lineTo(57, deck - 2)
+          ..close(),
+        p,
+      );
+    }
     p.color = const Color(0xFFB3EFFF);
-    canvas.drawCircle(const Offset(14, 72), 2.5, p);
-    canvas.drawCircle(const Offset(80, 75), 2, p);
+    canvas.drawCircle(Offset(left - 4, 75), 2.5, p);
+    canvas.drawCircle(Offset(right + 4, 76), 2, p);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BoatPainter oldDelegate) =>
+      oldDelegate.tier != tier;
 }
 
 class _IslandPainter extends CustomPainter {

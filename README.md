@@ -4,7 +4,7 @@ Final project sekolah Tim 5 menggunakan Flutter. Tujuannya membuat ulang tampila
 
 ## Status saat ini
 
-**LingoShark** sudah punya layar sambutan, masuk, dan onboarding untuk profil demo dengan tema laut, ombak dan gelembung bergerak, tombol dengan respons sentuh, serta kartu pilihan yang menyorot opsi aktif. Halaman **Belajar** sekarang berupa peta laut penuh berisi **100 level** Bahasa Inggris, masing-masing lima soal, tanpa banner dan kartu quest di bawah peta. Lima level pertama ditulis khusus; level 6–100 memakai kuis kosakata dari 20 topik dengan variasi urutan soal. Peta dimulai dari level 1 di bawah dan naik menuju level 100, dengan pintasan ke level aktif dan setiap pulau. Kapal bergerak mengikuti ombak; setiap level kelipatan 5 adalah quest **Treasure** dengan pulau, pohon kelapa bergoyang, dan peti harta karun. Hiu animasi memberi petunjuk di level aktif dan maju setelah level selesai. Quest harian tetap tersedia di tab **Quest**.
+**LingoShark** sudah punya layar sambutan, masuk, dan onboarding untuk profil demo dengan tema laut, ombak dan gelembung bergerak, tombol dengan respons sentuh, serta kartu pilihan yang menyorot opsi aktif. Halaman **Belajar** sekarang berupa peta laut penuh berisi **100 level** Bahasa Inggris, masing-masing lima soal, tanpa banner dan kartu quest di bawah peta. Lima level pertama ditulis khusus; level 6–100 memakai kuis kosakata dari 20 topik dengan variasi urutan soal. Peta dimulai dari level 1 di bawah dan naik menuju level 100, dengan pintasan ke level aktif dan setiap pulau. Kapal reguler bergoyang dan berkembang melalui 20 desain setelah tiap checkpoint Treasure, dari perahu kayu sampai Kapal Raja Laut; setiap level kelipatan 5 tetap berupa pulau, pohon kelapa bergoyang, dan peti harta karun. Hiu animasi memberi petunjuk di level aktif, memutar 15 tips belajar setiap lima detik, dan maju setelah level selesai. Quest harian tetap tersedia di tab **Quest**.
 
 Header utama berbentuk kapsul melayang berisi streak, logo hiu, nama aplikasi, dan saldo Gems. Tab Quest menampilkan tiga misi harian dan empat peti pencapaian dengan hadiah yang dapat diklaim sekali. Profil memiliki kartu identitas bertema laut dan kartu rank futuristik; daftar semua rank berupa kartu tier berwarna yang bisa diketuk untuk melihat syarat XP. Saat XP baru menaikkan tier, pop-up perayaan tampil setelah kembali ke peta. Toko menampilkan lima skin hiu dalam kartu pratinjau yang lebih lapang.
 
@@ -21,7 +21,7 @@ Fokus saat ini: satu kursus **bahasa Inggris untuk pengguna berbahasa Indonesia*
 | Welcome dan onboarding | Mulai, pilih kursus, tujuan harian, dan level awal; pilihan tersimpan |
 | Masuk / daftar | Profil demo lokal; tidak mengklaim autentikasi online |
 | Home / Learn | Peta laut penuh 100 level; kapal reguler dan pulau Treasure setiap kelipatan 5; hiu dan gelembung petunjuk di level aktif; level berikutnya terbuka setelah selesai |
-| Lesson | Pilihan ganda, susun kata, dan pasangan kata; cek jawaban, feedback benar/salah, progress bar, serta konfirmasi keluar |
+| Lesson | Tema laut dengan panel soal dan kartu jawaban interaktif; pilihan ganda, susun kata, dan pasangan kata; cek jawaban, feedback benar/salah, progress bar, serta konfirmasi keluar |
 | Hasil lesson | Tampilkan akurasi, XP, Gems, dan perubahan streak; simpan progres dan kembali ke Home |
 | Quests | Tiga misi harian dan empat peti pencapaian; hadiah Gems masing-masing hanya dapat diklaim sekali |
 | Leaderboard | Peringkat demo dengan data contoh; posisi dan lencana rank setiap peserta mengikuti XP, diberi label demo |

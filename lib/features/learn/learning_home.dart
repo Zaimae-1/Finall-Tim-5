@@ -871,77 +871,130 @@ class _SkinChoice extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: active ? const Color(0xFFE4F5FF) : const Color(0xFFF5FAFD),
-      borderRadius: BorderRadius.circular(19),
-      border: Border.all(
-        color: active ? _blue : _outline,
-        width: active ? 2 : 1,
-      ),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 84,
-          height: 84,
-          decoration: BoxDecoration(
-            color: const Color(0xFFCDECF8),
-            borderRadius: BorderRadius.circular(15),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final narrow = constraints.maxWidth < 305;
+      final previewSize = narrow
+          ? 112.0
+          : constraints.maxWidth > 430
+          ? 124.0
+          : 104.0;
+      final preview = ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          width: previewSize,
+          height: previewSize,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFBDEBFA), Color(0xFF70C7E2)],
+            ),
           ),
-          child: SharkSkinScope(
-            skinId: skinId,
-            child: SharkMascot(size: 73, animate: false),
+          child: RepaintBoundary(
+            child: SharkSkinScope(
+              skinId: skinId,
+              child: SharkMascot(size: previewSize - 8, animate: false),
+            ),
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _navy,
+      );
+      final details = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: _navy,
+              fontWeight: FontWeight.w900,
+              fontSize: 17,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            active
+                ? 'Sedang dipakai'
+                : owned
+                ? 'Sudah dimiliki'
+                : canBuy
+                ? 'Siap dibeli'
+                : 'Gems belum cukup',
+            style: TextStyle(
+              color: active ? _blue : _muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (!owned)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                '25 Gems',
+                style: TextStyle(
+                  color: _blue,
                   fontWeight: FontWeight.w900,
-                  fontSize: 16,
+                  fontSize: 13,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                active
-                    ? 'Sedang dipakai'
-                    : owned
-                    ? 'Sudah dimiliki'
-                    : '25 Gems · terkunci',
-                style: const TextStyle(color: _muted, fontSize: 12),
+            ),
+        ],
+      );
+      final action = FilledButton.tonal(
+        onPressed: active || (!owned && !canBuy) ? null : onPressed,
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: const Size(80, 42),
+        ),
+        child: Text(
+          active
+              ? 'Dipakai'
+              : owned
+              ? 'Pakai'
+              : 'Beli',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+        ),
+      );
+      return Container(
+        key: ValueKey('skin-$skinId'),
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFFE4F5FF) : const Color(0xFFF5FAFD),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: active ? _blue : _outline,
+            width: active ? 2 : 1,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x10084E72),
+              blurRadius: 8,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: narrow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(child: preview),
+                  const SizedBox(height: 10),
+                  details,
+                  const SizedBox(height: 8),
+                  action,
+                ],
+              )
+            : Row(
+                children: [
+                  preview,
+                  const SizedBox(width: 12),
+                  Expanded(child: details),
+                  const SizedBox(width: 8),
+                  SizedBox(width: 82, child: action),
+                ],
               ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 5),
-        SizedBox(
-          width: 76,
-          child: FilledButton.tonal(
-            onPressed: active || (!owned && !canBuy) ? null : onPressed,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
-            child: Text(
-              active
-                  ? 'Dipakai'
-                  : owned
-                  ? 'Pakai'
-                  : 'Beli',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }
 

@@ -139,12 +139,18 @@ class _LessonPageState extends State<LessonPage> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: const Color(0xFF082D4B),
+          foregroundColor: Colors.white,
           leading: IconButton(
             tooltip: 'Tutup latihan',
             onPressed: _saving ? null : _exit,
             icon: const Icon(Icons.close_rounded),
           ),
-          title: Text(widget.lesson.title),
+          title: Text(
+            widget.lesson.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           actions: [
             if (!showSummary)
               Padding(
@@ -163,7 +169,10 @@ class _LessonPageState extends State<LessonPage> {
                       startScale: 1.26,
                       child: Text(
                         '$_hearts',
-                        style: theme.textTheme.titleMedium,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ],
@@ -171,70 +180,104 @@ class _LessonPageState extends State<LessonPage> {
               ),
           ],
         ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 570),
-              child: ListView(
-                key: ValueKey((_index, showSummary)),
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-                children: showSummary
-                    ? _summary(context, total)
-                    : [
-                        MotionProgress(
-                          value: (_index + (_correct == null ? 0 : 1)) / total,
-                          height: 9,
-                          label: 'Progres latihan',
-                        ),
-                        const SizedBox(height: 16),
-                        Text('Soal ${_index + 1} dari $total'),
-                        const SizedBox(height: 14),
-                        MotionReveal(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              _exercise.prompt,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0A527B), Color(0xFF0B8FB1), Color(0xFF8DE1EA)],
+            ),
+          ),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xEAF7FCFF),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: const Color(0xCCFFFFFF),
+                      width: 1.5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x40043559),
+                        blurRadius: 22,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: ListView(
+                      key: ValueKey((_index, showSummary)),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                      children: showSummary
+                          ? _summary(context, total)
+                          : [
+                              MotionProgress(
+                                value:
+                                    (_index + (_correct == null ? 0 : 1)) /
+                                    total,
+                                height: 9,
+                                label: 'Progres latihan',
                               ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        ..._answers(),
-                        const SizedBox(height: 24),
-                        if (_correct case final answerCorrect?)
-                          _Feedback(
-                            correct: answerCorrect,
-                            solution: _exercise.solution,
-                            animateMascot: widget.animateMascot,
-                          ),
-                        if (_saveFailed)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              'Progres gagal disimpan. Coba lagi.',
-                              style: TextStyle(color: theme.colorScheme.error),
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: _saving
-                              ? null
-                              : (_correct != null
-                                    ? _advance
-                                    : (_ready ? _check : null)),
-                          child: Text(
-                            _saving
-                                ? 'Menyimpan…'
-                                : _saveFailed
-                                ? 'Coba simpan lagi'
-                                : _correct != null
-                                ? 'Lanjut'
-                                : 'Periksa jawaban',
-                          ),
-                        ),
-                      ],
+                              const SizedBox(height: 16),
+                              Text(
+                                'SOAL ${_index + 1} DARI $total',
+                                style: const TextStyle(
+                                  color: Color(0xFF075D8B),
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.1,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              MotionReveal(
+                                child: _QuestionPanel(prompt: _exercise.prompt),
+                              ),
+                              const SizedBox(height: 24),
+                              ..._answers(),
+                              const SizedBox(height: 24),
+                              if (_correct case final answerCorrect?)
+                                _Feedback(
+                                  correct: answerCorrect,
+                                  solution: _exercise.solution,
+                                  animateMascot: widget.animateMascot,
+                                ),
+                              if (_saveFailed)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    'Progres gagal disimpan. Coba lagi.',
+                                    style: TextStyle(
+                                      color: theme.colorScheme.error,
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(height: 12),
+                              FilledButton(
+                                onPressed: _saving
+                                    ? null
+                                    : (_correct != null
+                                          ? _advance
+                                          : (_ready ? _check : null)),
+                                child: Text(
+                                  _saving
+                                      ? 'Menyimpan…'
+                                      : _saveFailed
+                                      ? 'Coba simpan lagi'
+                                      : _correct != null
+                                      ? 'Lanjut'
+                                      : 'Periksa jawaban',
+                                ),
+                              ),
+                            ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -264,7 +307,8 @@ class _LessonPageState extends State<LessonPage> {
             padding: const EdgeInsets.all(12),
             constraints: const BoxConstraints(minHeight: 72),
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFA3BCCC)),
+              color: const Color(0xFFDDF3FA),
+              border: Border.all(color: const Color(0xFF4BA9C9), width: 1.5),
               borderRadius: BorderRadius.circular(16),
             ),
             child: _ordered.isEmpty
@@ -457,6 +501,65 @@ class _LessonPageState extends State<LessonPage> {
   }
 }
 
+class _QuestionPanel extends StatelessWidget {
+  const _QuestionPanel({required this.prompt});
+  final String prompt;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 17, 18, 19),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF0A3D64), Color(0xFF1688B3)],
+      ),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFF98E4F4), width: 1.4),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x28064B76),
+          blurRadius: 13,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.waves_rounded, color: Color(0xFF98EDFF), size: 19),
+            SizedBox(width: 7),
+            Text(
+              'TANTANGAN LAUT',
+              style: TextStyle(
+                color: Color(0xFFB9F0FF),
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.4,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          header: true,
+          child: Text(
+            prompt,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _AnswerTile extends StatelessWidget {
   const _AnswerTile({
     required this.label,
@@ -470,27 +573,61 @@ class _AnswerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Semantics(
       selected: selected,
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          animationDuration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 145),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          minimumSize: const Size(44, 48),
-          backgroundColor: selected ? const Color(0xFFDDEFFE) : Colors.white,
-          disabledBackgroundColor: selected
-              ? const Color(0xFFDDEFFE)
-              : Colors.white,
-          disabledForegroundColor: colors.onSurface,
-          side: BorderSide(
-            color: selected ? colors.primary : const Color(0xFFA3BCCC),
+      button: true,
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: selected
+                ? const [Color(0xFFFFF1C9), Color(0xFFFFDE8E)]
+                : const [Colors.white, Color(0xFFE9F7FB)],
+          ),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(
+            color: selected ? const Color(0xFFE3A22E) : const Color(0xFF8CC5D8),
+            width: selected ? 2 : 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: selected
+                  ? const Color(0x30D6A94A)
+                  : const Color(0x1809476E),
+              blurRadius: selected ? 11 : 6,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(17),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 11,
+                ),
+                child: Center(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF123552),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
